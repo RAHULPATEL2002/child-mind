@@ -1,0 +1,7 @@
+# API app for ChildMind
+
+
+
+
+
+

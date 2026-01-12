@@ -1,0 +1,7 @@
+# ChildMind Django Project
+
+
+
+
+
+

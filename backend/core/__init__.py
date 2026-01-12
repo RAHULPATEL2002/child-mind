@@ -1,0 +1,7 @@
+# Core app for ChildMind
+
+
+
+
+
+

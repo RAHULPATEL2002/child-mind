@@ -1,0 +1,5 @@
+.emotion-log { padding: 24px; }
+.emotion-form { max-width: 420px; display:flex; flex-direction:column; gap:12px; }
+.emotion-form label { display:flex; flex-direction:column; font-weight:600; }
+.btn-primary { background:#0d6efd; color:#fff; padding:8px 12px; border:none; border-radius:6px; cursor:pointer; }
+.btn-primary:disabled { opacity:0.6; cursor:not-allowed; }
