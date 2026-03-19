@@ -7,11 +7,11 @@ class AuthEndpointsTests(APITestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = User.objects.create_user(
-            email='user@example.com', password='pass', first_name='Test', last_name='User', role=User.Role.PARENT
+            email='user@example.com', password='pass', first_name='Test', last_name='User', role=User.Role.PARENT, is_verified=True
         )
 
     def test_token_endpoint_returns_json(self):
-        url = reverse('token_obtain_pair')
+        url = reverse('token')
         response = self.client.post(url, {'email': 'user@example.com', 'password': 'pass'}, format='json')
         self.assertEqual(response.status_code, 200)
         content_type = response['Content-Type']

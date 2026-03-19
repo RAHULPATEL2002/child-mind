@@ -17,17 +17,22 @@ const Navbar = () => {
     return null;
   }
 
-  const getNavLinks = () => {
-    // Unified navigation: keep current, supported app routes (added content pages)
-    return [
-      { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
-      { path: '/child/mood', label: 'How I Feel', icon: '😊' },
-      { path: '/child/games', label: 'Games & Puzzles', icon: '🎮' },
-      { path: '/articles', label: 'Articles', icon: '📚' },
-      { path: '/professionals', label: 'Professionals', icon: '🩺' },
-      { path: '/forum', label: 'Forum', icon: '💬' },
-    ];
-  };
+  const role = (user?.role || '').toLowerCase();
+  const links = [
+    { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
+    { path: '/child/mood', label: 'How I Feel', icon: '😊' },
+    { path: '/child/games', label: 'Games', icon: '🎮' },
+    { path: '/articles', label: 'Articles', icon: '📚' },
+    { path: '/professionals', label: 'Professionals', icon: '🩺' },
+    { path: '/forum', label: 'Forum', icon: '💬' },
+  ];
+
+  if (role === 'parent') {
+    links.push({ path: '/articles/saved', label: 'Saved', icon: '🔖' });
+  }
+  if (role === 'professional') {
+    links.push({ path: '/verification', label: 'Verification', icon: '✅' });
+  }
 
   return (
     <nav className="navbar" role="navigation" aria-label="Main navigation">
@@ -41,7 +46,7 @@ const Navbar = () => {
           className="navbar-toggle"
           aria-label="Toggle menu"
           aria-expanded={isMenuOpen}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onClick={() => setIsMenuOpen((prev) => !prev)}
         >
           <span></span>
           <span></span>
@@ -49,7 +54,7 @@ const Navbar = () => {
         </button>
 
         <ul className={`navbar-menu ${isMenuOpen ? 'active' : ''}`}>
-          {getNavLinks().map((link) => (
+          {links.map((link) => (
             <li key={link.path}>
               <Link to={link.path} onClick={() => setIsMenuOpen(false)}>
                 <span className="nav-icon">{link.icon}</span>
@@ -58,7 +63,7 @@ const Navbar = () => {
             </li>
           ))}
           <li>
-            <Link to="/child/profile" onClick={() => setIsMenuOpen(false)}>
+            <Link to="/profile" onClick={() => setIsMenuOpen(false)}>
               <span className="nav-icon">👤</span>
               Profile
             </Link>
@@ -76,7 +81,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-
-
-
-

@@ -65,7 +65,7 @@ const ProgressTracker = ({ className = '' }) => {
     // NOTE: We intentionally do NOT auto-claim badges here. Badges must be claimed by the user from the BadgeWall.
     // This keeps user intent explicit and avoids surprising persistence of badges.
     // If additional badge hints are needed, consider computing 'earned' and surfacing that in the UI, but do not persist here.
-  }, [streak]);
+  }, []);
 
   React.useEffect(() => {
     refresh();

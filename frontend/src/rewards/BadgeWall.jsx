@@ -28,8 +28,9 @@ const BadgeCard = ({ badge, claimed, earned, onClaim }) => {
     </div>
   );
 };
-const BadgeWall = ({ className = '' }) => {
-  const analytics = useChildAnalytics();
+const BadgeWall = ({ className = '', analyticsOverride = null }) => {
+  const liveAnalytics = useChildAnalytics();
+  const analytics = analyticsOverride || liveAnalytics;
   const [claimed, setClaimed] = React.useState(() => readClaimed());
   const [earnedIds, setEarnedIds] = React.useState([]);
 

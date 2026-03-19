@@ -15,7 +15,7 @@ const EmotionLog = () => {
     setLoading(true);
 
     try {
-      await api.post('/emotions/', { emotion, intensity });
+      await api.post('/api/emotion-entries/', { emotion, intensity, time_of_day: 'morning' });
       toast.success('Emotion logged successfully!');
       setEmotion('happy');
       setIntensity(5);

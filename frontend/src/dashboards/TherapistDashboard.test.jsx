@@ -1,9 +1,15 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import TherapistDashboard from './TherapistDashboard';
+import useChildAnalytics from '../analytics/useChildAnalytics';
 
-jest.mock('../analytics/useChildAnalytics', () => {
-  return jest.fn(() => ({
+jest.mock('../analytics/useChildAnalytics', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+beforeEach(() => {
+  useChildAnalytics.mockImplementation(() => ({
     moodFrequency: { happy: 2, sad: 1, angry: 0 },
     weeklyMoodCounts: { days: [], counts: {} },
     streak: 2,

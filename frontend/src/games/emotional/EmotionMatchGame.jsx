@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Button, EmojiButton } from '../../components/ui';
+import { Button } from '../../components/ui';
 
 const EMOTIONS = [
   { id: 'happy', emoji: '😀', label: 'Happy', color: '#FFD166' },

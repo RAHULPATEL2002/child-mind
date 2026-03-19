@@ -2,7 +2,7 @@
 Custom permissions for role-based access control.
 """
 from rest_framework import permissions
-from core.models import User, Child
+from core.models import User, Child, ProfessionalProfile, ParentProfessionalConnection
 
 
 class IsChildOwner(permissions.BasePermission):
@@ -24,10 +24,20 @@ class IsChildOwner(permissions.BasePermission):
         if request.user.role == User.Role.PARENT and child.parent == request.user:
             return True
         
-        # Educators and professionals with access
-        if request.user.role in [User.Role.EDUCATOR, User.Role.PROFESSIONAL]:
-            # Additional checks can be added here for educator/professional access
-            return True
+        # Approved professionals can access only explicitly connected children.
+        if request.user.role == User.Role.PROFESSIONAL:
+            profile = ProfessionalProfile.objects.filter(user=request.user).first()
+            if not profile or not profile.is_approved or not profile.is_active:
+                return False
+            return ParentProfessionalConnection.objects.filter(
+                professional=profile,
+                child=child,
+                status=ParentProfessionalConnection.Status.ACCEPTED
+            ).exists()
+
+        # Educator access is intentionally restricted by default.
+        if request.user.role == User.Role.EDUCATOR:
+            return False
         
         # Admin can access everything
         if request.user.is_staff:
@@ -55,6 +65,21 @@ class IsEducator(permissions.BasePermission):
     
     def has_permission(self, request, view):
         return request.user.role == User.Role.EDUCATOR or request.user.is_staff
+
+
+class IsParent(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role == User.Role.PARENT or request.user.is_staff
+
+
+class IsChild(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role == User.Role.CHILD or request.user.is_staff
+
+
+class IsAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_staff)
 
 
 

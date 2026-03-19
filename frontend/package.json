@@ -4,18 +4,21 @@
   "description": "ChildMind: Nurturing Child Well-Being - Frontend",
   "private": true,
   "dependencies": {
+    "axios": "^1.6.2",
+    "date-fns": "^2.30.0",
+    "jwt-decode": "^3.1.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.20.0",
-    "axios": "^1.6.2",
-    "react-query": "^3.39.3",
     "react-hook-form": "^7.48.2",
-    "date-fns": "^2.30.0",
-    "recharts": "^2.10.3",
+    "react-query": "^3.39.3",
+    "react-router-dom": "^6.20.0",
     "react-toastify": "^9.1.3",
-    "jwt-decode": "^3.1.2"
+    "recharts": "^2.10.3"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "react-scripts": "5.0.1",
@@ -45,9 +48,3 @@
     ]
   }
 }
-
-
-
-
-
-

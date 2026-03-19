@@ -4,6 +4,14 @@ from rest_framework.test import APIClient
 from django.urls import reverse
 from core.models import User
 
+
+VALID_GIF_1PX = (
+    b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!"
+    b"\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00"
+    b"\x00\x02\x02L\x01\x00;"
+)
+
+
 class ProfileEndpointTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(email='test@example.com', password='testpass')
@@ -44,7 +52,7 @@ class ProfileEndpointTests(TestCase):
 
     def test_profile_image_upload_returns_user(self):
         url = '/api/profile/upload/'
-        image = SimpleUploadedFile('avatar.png', b'filecontent', content_type='image/png')
+        image = SimpleUploadedFile('avatar.gif', VALID_GIF_1PX, content_type='image/gif')
         resp = self.client.post(url, {'profile_picture': image}, format='multipart')
         self.assertEqual(resp.status_code, 200)
         # Endpoint returns {"success": True, "user": <serialized_user>}
@@ -58,11 +66,10 @@ class ProfileEndpointTests(TestCase):
 
     def test_partial_profile_update_with_multipart(self):
         url = '/api/me/'
-        image = SimpleUploadedFile('photo.jpg', b'filecontent', content_type='image/jpeg')
+        image = SimpleUploadedFile('photo.gif', VALID_GIF_1PX, content_type='image/gif')
         resp = self.client.patch(url, {'profile_picture': image, 'bio': 'Multipart bio'}, format='multipart')
         self.assertEqual(resp.status_code, 200)
-        self.assertIn('user', resp.data)
-        u = resp.data['user']
+        u = resp.data
         self.assertEqual(u.get('bio'), 'Multipart bio')
         # Refresh and ensure saved
         self.user.refresh_from_db()

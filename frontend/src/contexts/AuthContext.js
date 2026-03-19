@@ -15,6 +15,19 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const persistUser = (userData) => {
+    setUser(userData);
+    try {
+      if (userData) {
+        localStorage.setItem('user', JSON.stringify(userData));
+      } else {
+        localStorage.removeItem('user');
+      }
+    } catch (err) {
+      // ignore localStorage errors
+    }
+  };
+
   // 🔹 Load user on app start if token exists
   useEffect(() => {
     const access = localStorage.getItem("access");
@@ -27,7 +40,7 @@ export const AuthProvider = ({ children }) => {
     api
       .get("/api/me/")
       .then((res) => {
-        setUser(res.data);
+        persistUser(res.data);
         // ensure api has header set for immediate requests
         const accessToken = localStorage.getItem('access');
         if (accessToken) api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
@@ -35,7 +48,7 @@ export const AuthProvider = ({ children }) => {
       .catch(() => {
         localStorage.removeItem("access");
         localStorage.removeItem("refresh");
-        setUser(null);
+        persistUser(null);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -53,12 +66,13 @@ export const AuthProvider = ({ children }) => {
       api.defaults.headers.common.Authorization = `Bearer ${res.data.access}`;
 
       const me = await api.get("/api/me/");
-      setUser(me.data);
+      persistUser(me.data);
 
       return { success: true };
     } catch (err) {
       localStorage.removeItem("access");
       localStorage.removeItem("refresh");
+      persistUser(null);
 
       // Prefer explicit detail from API, fall back to non_field_errors, then to JS Error message
       const message = err.response?.data?.detail || err.response?.data?.non_field_errors?.[0] || err.message || "Login failed";
@@ -95,8 +109,12 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
-    setUser(null);
+    persistUser(null);
     window.location.href = "/";
+  };
+
+  const updateUser = (userData) => {
+    persistUser(userData);
   };
 
   return (
@@ -107,6 +125,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateUser,
         isAuthenticated: !!localStorage.getItem("access"),
       }}
     >

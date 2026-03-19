@@ -1,8 +1,7 @@
 import React from 'react';
-import { Button } from '../components/ui';
 
 /**
- * GameCard
+ * GameCard - Child-friendly clickable game card
  * Props:
  * - title: string
  * - emoji: string
@@ -10,53 +9,41 @@ import { Button } from '../components/ui';
  * - onClick: function
  */
 const GameCard = ({ title, emoji = '🎮', description = '', onClick }) => {
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onClick && onClick();
+    }
+  };
+
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick && onClick(); }}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 12,
-        padding: 18,
-        borderRadius: 16,
-        background: 'linear-gradient(180deg,#ffffff 0%, #fbfdff 100%)',
-        boxShadow: '0 8px 24px rgba(16,24,40,0.06)',
-        minWidth: 200,
-        maxWidth: 280,
-        cursor: 'pointer',
-      }}
+      onKeyDown={handleKeyDown}
+      className="game-card"
     >
-      <div
-        aria-hidden
-        style={{
-          fontSize: 48,
-          width: 86,
-          height: 86,
-          borderRadius: 16,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#fff',
-          boxShadow: '0 8px 20px rgba(16,24,40,0.04)',
+      <div className="game-card__icon">
+        <span>{emoji}</span>
+      </div>
+
+      <div>
+        <h4 className="game-card__title">{title}</h4>
+        {description && <p className="game-card__description">{description}</p>}
+      </div>
+
+      <button
+        type="button"
+        className="game-card__button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick && onClick();
         }}
+        aria-label={`Play ${title} game`}
       >
-        <span style={{ fontSize: 40 }}>{emoji}</span>
-      </div>
-
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{title}</div>
-        {description && <div style={{ fontSize: 13, color: '#6b7280', marginTop: 6 }}>{description}</div>}
-      </div>
-
-      <div style={{ marginTop: 6 }}>
-        <Button variant="primary" onClick={(e) => { e.stopPropagation(); onClick && onClick(); }} ariaLabel={`Play ${title}`}>
-          Play
-        </Button>
-      </div>
+        Play
+      </button>
     </div>
   );
 };

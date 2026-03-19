@@ -10,8 +10,11 @@ from .views import (
     AlertViewSet, RecommendationViewSet, DashboardViewSet,
     ProfessionalProfileViewSet, ExpertArticleViewSet, ConsultationViewSet,
     ForumPostViewSet, ForumCommentViewSet, GameSessionViewSet, RewardViewSet, AIEmotionLogViewSet,
+    ArticleCommentViewSet, ArticleCommentNestedViewSet, ArticleBookmarkViewSet, ProfessionalVerificationViewSet,
     CustomTokenObtainPairView, MeView, ProfileImageUploadView, RegisterView, VerifyEmailView,
-    ProfileUpdateView, SendOTPView, VerifyOTPView
+    ProfileUpdateView, SendOTPView, VerifyOTPView, ProfessionalApplyView,
+    ProfessionalConnectView, ProfessionalMyChildrenView, ParentDashboardView,
+    ParentWeeklyReportView, ParentMonthlyReportView, UserProfileViewSet
 )
 
 
@@ -25,6 +28,10 @@ router.register(r'recommendations', RecommendationViewSet, basename='recommendat
 router.register(r'dashboard', DashboardViewSet, basename='dashboard')
 router.register(r'professionals', ProfessionalProfileViewSet, basename='professional')
 router.register(r'articles', ExpertArticleViewSet, basename='article')
+router.register(r'articles/comments', ArticleCommentViewSet, basename='article-comment')
+router.register(r'bookmarks', ArticleBookmarkViewSet, basename='bookmark')
+router.register(r'verification', ProfessionalVerificationViewSet, basename='verification')
+router.register(r'user-profiles', UserProfileViewSet, basename='user-profile')
 router.register(r'consultations', ConsultationViewSet, basename='consultation')
 router.register(r'forum/posts', ForumPostViewSet, basename='forum-post')
 router.register(r'forum/comments', ForumCommentViewSet, basename='forum-comment')
@@ -45,8 +52,25 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
     path('send-otp/', SendOTPView.as_view(), name='send-otp'),
     path('verify-otp/', VerifyOTPView.as_view(), name='verify-otp'),
+    path('professional/apply/', ProfessionalApplyView.as_view(), name='professional-apply'),
+    path('professional/connect/', ProfessionalConnectView.as_view(), name='professional-connect'),
+    path('professional/my-children/', ProfessionalMyChildrenView.as_view(), name='professional-my-children'),
+    path('parent/dashboard/', ParentDashboardView.as_view(), name='parent-dashboard'),
+    path('parent/weekly-report/', ParentWeeklyReportView.as_view(), name='parent-weekly-report'),
+    path('parent/monthly-report/', ParentMonthlyReportView.as_view(), name='parent-monthly-report'),
+
+    # Nested article comments routes (non-breaking additions)
+    path(
+        'articles/<str:article_id>/comments/',
+        ArticleCommentNestedViewSet.as_view({'get': 'list', 'post': 'create'}),
+        name='article-comments'
+    ),
+    path(
+        'articles/<str:article_id>/comments/<uuid:pk>/',
+        ArticleCommentNestedViewSet.as_view({'get': 'retrieve', 'delete': 'destroy'}),
+        name='article-comment-detail'
+    ),
     
     # Router endpoints (all require authentication)
     path('', include(router.urls)),
 ]
-

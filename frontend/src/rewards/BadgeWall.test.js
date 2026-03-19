@@ -1,16 +1,23 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import BadgeWall from './BadgeWall';
 
-// Mock analytics hook to return 4 games so game_explorer is earned
-jest.mock('../analytics/useChildAnalytics', () => {
-  return jest.fn(() => ({
+jest.mock('../analytics/useChildAnalytics', () => ({
+  __esModule: true,
+  default: () => ({
     moodFrequency: {},
     streak: 0,
     weeklyMoodCounts: { days: [], counts: {} },
-    gamesSummary: { byKey: { memory: 1, breathing: 1, attention: 1, emotion: 1 } },
-  }));
-});
+    gamesSummary: {
+      byKey: {
+        memory_match: 1,
+        breathing_game: 1,
+        attention_booster: 1,
+        emotion_match: 1,
+      },
+    },
+  }),
+}));
 
 // Mock backendService dynamic import calls
 jest.mock('../services/backendService', () => ({
@@ -18,13 +25,27 @@ jest.mock('../services/backendService', () => ({
   claimReward: jest.fn().mockResolvedValue({}),
 }));
 
+const analyticsFixture = {
+  moodFrequency: {},
+  streak: 0,
+  weeklyMoodCounts: { days: [], counts: {} },
+  gamesSummary: {
+    byKey: {
+      memory_match: 1,
+      breathing_game: 1,
+      attention_booster: 1,
+      emotion_match: 1,
+    },
+  },
+};
+
 beforeEach(() => {
   localStorage.clear();
   jest.clearAllMocks();
 });
 
 test('allows claiming an earned badge and persists to localStorage', async () => {
-  render(<BadgeWall />);
+  render(<BadgeWall analyticsOverride={analyticsFixture} />);
 
   // Find the Claim button for the game_explorer badge
   const claimButton = await screen.findByRole('button', { name: /Claim Game Explorer/i });
@@ -53,10 +74,12 @@ test('allows claiming an earned badge and persists to localStorage', async () =>
 test('updates UI when claimed badges change via event', async () => {
   // pre-populate claimed badges and render
   localStorage.setItem('claimed_badges_v1', JSON.stringify(['first_mood']));
-  render(<BadgeWall />);
+  render(<BadgeWall analyticsOverride={analyticsFixture} />);
 
   // dispatch event and ensure UI updates
-  window.dispatchEvent(new CustomEvent('claimedBadgesUpdated', { detail: { newlyClaimed: ['first_mood'] } }));
+  act(() => {
+    window.dispatchEvent(new CustomEvent('claimedBadgesUpdated', { detail: { newlyClaimed: ['first_mood'] } }));
+  });
 
   await waitFor(() => {
     // The First Mood Check badge should show 'Claimed ✅' text (button disabled)

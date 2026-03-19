@@ -1,72 +1,153 @@
-import React from 'react';
-import { useQuery } from 'react-query';
-import api from '../services/api';
-import './ArticlesPage.css';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import * as articleApi from '../services/articleApi';
+import '../styles/ArticlesPage.css';
 
 const ArticlesPage = () => {
-  const { data: articles, isLoading } = useQuery(
-    'articles',
-    () => api.get('/api/articles/').then(res => res.data)
-  );
+  const navigate = useNavigate();
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterRole, setFilterRole] = useState('all');
+  const [currentUser, setCurrentUser] = useState(null);
 
-  if (isLoading) {
-    return <div className="loading"><div className="spinner"></div></div>;
-  }
+  useEffect(() => {
+    const userStr = localStorage.getItem('user');
+    if (userStr) setCurrentUser(JSON.parse(userStr));
+  }, []);
+
+  useEffect(() => {
+    const fetchArticles = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const params = {};
+        if (searchTerm) params.search = searchTerm;
+        if (filterRole !== 'all') params.author_role = filterRole;
+        const response = await articleApi.getArticles(params);
+        const rows = response?.results || response;
+        setArticles(Array.isArray(rows) ? rows : []);
+      } catch (err) {
+        setError('Failed to load articles. Please try again later.');
+        setArticles([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchArticles();
+  }, [searchTerm, filterRole]);
+
+  const canCreateArticle =
+    currentUser && (currentUser.role === 'professional' || currentUser.role === 'parent');
 
   return (
     <div className="articles-page">
-      <div className="container">
-        <h1 className="page-title">Expert Articles 📚</h1>
-        <p>Resources and insights from mental health professionals</p>
-        
-        {articles && articles.length > 0 ? (
-          <div className="articles-list">
-            {articles.map((article) => (
-              <article key={article.id} className="article-card">
-                <h3>{article.title}</h3>
-                <p className="article-author">By {article.author_name}</p>
-                {article.summary && <p className="article-summary">{article.summary}</p>}
-                <div className="article-meta">
-                  <span>👁️ {article.views_count} views</span>
-                  {article.tags && article.tags.length > 0 && (
-                    <div className="article-tags">
-                      {article.tags.map((tag, idx) => (
-                        <span key={idx} className="tag">{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="articles-list sample-list">
-            <article className="article-card">
-              <h3>Helping Your Child Name Their Emotions</h3>
-              <p className="article-author">By Dr. Anita Rao</p>
-              <p className="article-summary">Simple strategies to help kids identify and talk about feelings.</p>
-            </article>
-            <article className="article-card">
-              <h3>5 Calming Exercises for Children</h3>
-              <p className="article-author">By Sarah James, LMFT</p>
-              <p className="article-summary">Practical breathing and grounding techniques to practice together.</p>
-            </article>
-            <article className="article-card">
-              <h3>Building Emotional Resilience</h3>
-              <p className="article-author">By Dr. K. Patel</p>
-              <p className="article-summary">Guidance for parents supporting kids through big feelings.</p>
-            </article>
-          </div>
-        )}
+      <div className="articles-header">
+        <h1>Expert Articles & Resources</h1>
+        <p className="articles-subtitle">
+          Psychology-safe educational content for children and families.
+        </p>
+        <div className="clinical-disclaimer-banner">
+          <strong>Educational Content Only:</strong> These articles are for learning and support.
+          This platform does not replace licensed medical care.
+        </div>
       </div>
+
+      {canCreateArticle && (
+        <div className="create-article-section">
+          <button className="btn-create-article" onClick={() => navigate('/articles/create')}>
+            ✍️ Write an Article
+          </button>
+          <p className="creation-note">
+            {currentUser.role === 'professional'
+              ? 'Approved professionals can publish guidance directly.'
+              : 'Parent articles are submitted for review.'}
+          </p>
+        </div>
+      )}
+
+      <div className="articles-controls">
+        <div className="search-box">
+          <input
+            type="text"
+            placeholder="🔍 Search articles..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+        </div>
+        <div className="filter-box">
+          <label htmlFor="role-filter">Filter by Author:</label>
+          <select
+            id="role-filter"
+            value={filterRole}
+            onChange={(e) => setFilterRole(e.target.value)}
+            className="filter-select"
+          >
+            <option value="all">All Authors</option>
+            <option value="professional">Professional</option>
+            <option value="parent">Parent</option>
+          </select>
+        </div>
+      </div>
+
+      {loading && (
+        <div className="articles-loading">
+          <p>Loading articles...</p>
+        </div>
+      )}
+
+      {error && (
+        <div className="articles-error">
+          <p>{error}</p>
+        </div>
+      )}
+
+      {!loading && !error && articles.length > 0 && (
+        <div className="articles-grid">
+          {articles.map((article) => (
+            <div
+              key={article.id}
+              className="article-card"
+              onClick={() => navigate(`/articles/${article.slug}`)}
+            >
+              <div className="article-header">
+                <h3 className="article-title">{article.title}</h3>
+                <span className="article-role-badge">
+                  {article.author_role === 'professional' ? '👨‍⚕️' : '👤'} {article.author_role}
+                </span>
+              </div>
+
+              <p className="article-author">By {article.author_name || article.author_full_name}</p>
+              <p className="article-summary">{article.summary}</p>
+
+              <div className="article-footer">
+                <div className="article-tags">
+                  {(article.tags_list || []).slice(0, 3).map((tag, idx) => (
+                    <span key={idx} className="tag">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+                <div className="article-meta">
+                  <span className="view-count">👁️ {article.read_count ?? article.views_count ?? 0}</span>
+                  <span className="read-more">Read more →</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && articles.length === 0 && (
+        <div className="articles-empty">
+          <p>No articles found.</p>
+          {searchTerm && <p>Try adjusting your search terms.</p>}
+        </div>
+      )}
     </div>
   );
 };
 
 export default ArticlesPage;
-
-
-
-
-
-

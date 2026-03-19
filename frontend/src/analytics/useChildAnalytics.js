@@ -20,14 +20,6 @@ function parseMoodEntries() {
   }
 }
 
-function getWeekStart(date) {
-  const d = new Date(date);
-  const day = d.getDay(); // 0 (Sun) - 6 (Sat)
-  d.setDate(d.getDate() - day);
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString().slice(0, 10);
-}
-
 function isoDay(date) {
   return new Date(date).toISOString().slice(0, 10);
 }

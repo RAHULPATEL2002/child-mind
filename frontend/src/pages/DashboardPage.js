@@ -1,23 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from 'react-query';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
-import { toast } from 'react-toastify';
-import './DashboardPage.css';
+import RewardsSection from '../components/RewardsSection';
+import '../styles/dashboard.css';
+
+// Helper function to determine time of day
+const getTimeOfDay = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'morning';
+  if (hour < 18) return 'afternoon';
+  return 'night';
+};
 
 const DashboardPage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [selectedChild, setSelectedChild] = useState(null);
 
   const { data: dashboardData, isLoading } = useQuery(
     'dashboard',
-    () => api.get('/dashboard/overview/').then(res => res.data),
+    () => api.get('/api/dashboard/overview/').then(res => res.data),
     { enabled: !!user }
   );
 
-  const { data: analytics, refetch: refetchAnalytics } = useQuery(
+  const { data: analytics } = useQuery(
     ['analytics', selectedChild],
-    () => api.get(`/dashboard/analytics/?child_id=${selectedChild}`).then(res => res.data),
+    () => api.get(`/api/dashboard/analytics/?child_id=${selectedChild}`).then(res => res.data),
     { enabled: !!selectedChild }
   );
 
@@ -35,91 +45,196 @@ const DashboardPage = () => {
     );
   }
 
+  const currentChild = user?.role === 'parent' && selectedChild 
+    ? dashboardData?.children?.find(c => c.child_id === selectedChild)
+    : null;
+
+  const childName = currentChild?.child_name || user?.first_name || 'Friend';
+  const timeOfDay = getTimeOfDay();
+  const greeting = timeOfDay === 'morning' ? '👋 Good morning!' : timeOfDay === 'afternoon' ? '👋 Good afternoon!' : '👋 Good evening!';
+
   return (
     <div className="dashboard-page">
-      <div className="container">
-        <h1 className="page-title">Dashboard</h1>
+      <div className="dashboard-container">
         
+        {/* Parent Child Selector */}
         {user?.role === 'parent' && dashboardData?.children && (
+          <div className="parent-selector-bar">
+            <label htmlFor="child-select">Viewing:</label>
+            <select
+              id="child-select"
+              value={selectedChild || ''}
+              onChange={(e) => setSelectedChild(e.target.value)}
+              className="child-select"
+            >
+              {dashboardData.children.map((child) => (
+                <option key={child.child_id} value={child.child_id}>
+                  {child.child_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* 1️⃣ Welcome Header */}
+        <div className="welcome-header">
+          <div className="welcome-content">
+            <h1 className="welcome-greeting">{greeting}</h1>
+            <p className="welcome-subtitle">Let's take care of how you're feeling today 💙</p>
+          </div>
+          <div className="welcome-accent"></div>
+        </div>
+
+        {selectedChild && user?.role === 'parent' ? (
+          // 🏠 Parent View - Child Details
           <>
-            <div className="children-selector">
-              <label htmlFor="child-select">Select Child:</label>
-              <select
-                id="child-select"
-                value={selectedChild || ''}
-                onChange={(e) => setSelectedChild(e.target.value)}
-              >
-                {dashboardData.children.map((child) => (
-                  <option key={child.child_id} value={child.child_id}>
-                    {child.child_name}
-                  </option>
-                ))}
-              </select>
+            {/* Dashboard Cards */}
+            <div className="dashboard-cards-section">
+              {/* Today's Challenge */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Today's Challenge</h3>
+                </div>
+                <p className="card-description">Log your mood 3 times today and unlock the "Daily Champion" badge!</p>
+                <button className="card-button">Start Challenge</button>
+              </div>
+
+              {/* My Progress Tree */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">🌱 My Progress</h3>
+                </div>
+                <p className="card-description">Watch your growth as you complete more check-ins and challenges.</p>
+                <button className="card-button">View Details</button>
+              </div>
+
+              {/* Play Games */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Play Games</h3>
+                </div>
+                <p className="card-description">Have fun while tracking your emotions through interactive games.</p>
+                <button className="card-button" onClick={() => navigate('/games')}>Play Now</button>
+              </div>
+
+              {/* Save Your Mood */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Save Your Mood 💙</h3>
+                </div>
+                <p className="card-description">Tell us how you're feeling today. It helps us understand you better and build your weekly and monthly reports.</p>
+                <button className="card-button" onClick={() => navigate('/child/mood')}>How I Feel Today</button>
+              </div>
             </div>
 
-            {selectedChild && (
-              <div className="dashboard-grid">
-                <div className="dashboard-card">
-                  <h3>Quick Stats</h3>
-                  <div className="stats-grid">
-                    <div className="stat-item">
-                      <div className="stat-value">{dashboardData.children.find(c => c.child_id === selectedChild)?.recent_entries || 0}</div>
-                      <div className="stat-label">Entries This Week</div>
+            {/* Rewards & Progress */}
+            <div id="rewards" className="rewards-section">
+              <RewardsSection childId={selectedChild} isReadOnly={true} />
+            </div>
+
+            {/* Analytics Section */}
+            {analytics && (
+              <>
+                {/* Trends Card */}
+                <div className="analytics-card trends-card">
+                  <h3 className="analytics-title">📈 Emotion Trends</h3>
+                  <div className="trend-display">
+                    <div className="trend-item">
+                      <span className="trend-label">Overall Trend:</span>
+                      <span className="trend-value">{analytics.trends?.trend_direction || 'N/A'}</span>
                     </div>
-                    <div className="stat-item">
-                      <div className="stat-value">{dashboardData.children.find(c => c.child_id === selectedChild)?.unread_alerts || 0}</div>
-                      <div className="stat-label">Unread Alerts</div>
+                    <div className="trend-item">
+                      <span className="trend-label">Wellbeing Score:</span>
+                      <span className="trend-value">{analytics.trends?.average_wellbeing_score?.toFixed(1) || 'N/A'}/10</span>
                     </div>
-                    <div className="stat-item">
-                      <div className="stat-value">{dashboardData.children.find(c => c.child_id === selectedChild)?.recent_recommendations || 0}</div>
-                      <div className="stat-label">Recommendations</div>
+                    <div className="trend-item">
+                      <span className="trend-label">Dominant Emotion:</span>
+                      <span className="trend-value">{analytics.trends?.dominant_emotion || 'N/A'}</span>
                     </div>
                   </div>
                 </div>
 
-                {analytics && (
-                  <>
-                    <div className="dashboard-card">
-                      <h3>Emotion Trends</h3>
-                      <div className="trend-info">
-                        <p><strong>Trend:</strong> {analytics.trends?.trend_direction || 'N/A'}</p>
-                        <p><strong>Average Wellbeing:</strong> {analytics.trends?.average_wellbeing_score?.toFixed(2) || 'N/A'}</p>
-                        <p><strong>Dominant Emotion:</strong> {analytics.trends?.dominant_emotion || 'N/A'}</p>
-                      </div>
+                {/* Patterns Alert */}
+                {analytics.patterns && analytics.patterns.length > 0 && (
+                  <div className="analytics-card patterns-card">
+                    <h3 className="analytics-title">⚠️ Patterns Detected</h3>
+                    <div className="patterns-list">
+                      {analytics.patterns.map((pattern, idx) => (
+                        <div key={idx} className={`pattern-item severity-${pattern.severity}`}>
+                          <strong className="pattern-title">{pattern.title}</strong>
+                          <p className="pattern-description">{pattern.description}</p>
+                        </div>
+                      ))}
                     </div>
-
-                    {analytics.patterns && analytics.patterns.length > 0 && (
-                      <div className="dashboard-card alerts-card">
-                        <h3>⚠️ Patterns Detected</h3>
-                        <ul className="patterns-list">
-                          {analytics.patterns.map((pattern, idx) => (
-                            <li key={idx} className={`pattern-item pattern-${pattern.severity}`}>
-                              <strong>{pattern.title}</strong>
-                              <p>{pattern.description}</p>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {analytics.recommendations && analytics.recommendations.length > 0 && (
-                      <div className="dashboard-card recommendations-card">
-                        <h3>💡 Recommendations</h3>
-                        <ul className="recommendations-list">
-                          {analytics.recommendations.map((rec, idx) => (
-                            <li key={idx} className="recommendation-item">
-                              <strong>{rec.title}</strong>
-                              <p>{rec.description}</p>
-                              <span className="rec-category">{rec.category}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
+                  </div>
                 )}
-              </div>
+
+                {/* Recommendations */}
+                {analytics.recommendations && analytics.recommendations.length > 0 && (
+                  <div className="analytics-card recommendations-card">
+                    <h3 className="analytics-title">💡 Recommendations</h3>
+                    <div className="recommendations-list">
+                      {analytics.recommendations.map((rec, idx) => (
+                        <div key={idx} className="recommendation-item">
+                          <div className="rec-header">
+                            <strong className="rec-title">{rec.title}</strong>
+                            <span className="rec-category">{rec.category}</span>
+                          </div>
+                          <p className="rec-description">{rec.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
+          </>
+        ) : (
+          // 👶 Child/Self View
+          <>
+            {/* Dashboard Cards */}
+            <div className="dashboard-cards-section">
+              {/* Today's Challenge */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Today's Challenge</h3>
+                </div>
+                <p className="card-description">Log your mood 3 times today and unlock the "Daily Champion" badge!</p>
+                <button className="card-button">Start Challenge</button>
+              </div>
+
+              {/* My Progress Tree */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">🌱 My Progress</h3>
+                </div>
+                <p className="card-description">Watch your growth as you complete more check-ins and challenges.</p>
+                <button className="card-button">View Details</button>
+              </div>
+
+              {/* Play Games */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Play Games</h3>
+                </div>
+                <p className="card-description">Have fun while tracking your emotions through interactive games.</p>
+                <button className="card-button" onClick={() => navigate('/games')}>Play Now</button>
+              </div>
+
+              {/* Save Your Mood */}
+              <div className="dashboard-card">
+                <div className="card-header">
+                  <h3 className="card-title">Save Your Mood 💙</h3>
+                </div>
+                <p className="card-description">Tell us how you're feeling today. It helps us understand you better and build your weekly and monthly reports.</p>
+                <button className="card-button" onClick={() => navigate('/child/mood')}>How I Feel Today</button>
+              </div>
+            </div>
+
+            {/* Rewards & Progress */}
+            <div className="rewards-section">
+              <RewardsSection />
+            </div>
           </>
         )}
       </div>

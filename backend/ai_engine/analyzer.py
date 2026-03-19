@@ -62,7 +62,7 @@ class EmotionAnalyzer:
         df = pd.DataFrame(data)
         
         # Calculate trends
-        emotion_counts = df['emotion'].value_counts().to_dict()
+        emotion_counts = Counter(df['emotion'])
         avg_intensity = df['intensity'].mean()
         avg_weighted_score = df['weighted_score'].mean()
         
@@ -87,7 +87,7 @@ class EmotionAnalyzer:
             'status': 'success',
             'period_days': days,
             'total_entries': len(df),
-            'emotion_distribution': emotion_counts,
+            'emotion_distribution': dict(emotion_counts),
             'average_intensity': round(avg_intensity, 2),
             'average_wellbeing_score': round(avg_weighted_score, 2),
             'trend_direction': trend_direction,

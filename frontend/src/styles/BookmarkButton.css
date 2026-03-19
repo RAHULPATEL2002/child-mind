@@ -1,0 +1,84 @@
+/**
+ * BookmarkButton.css
+ * Styling for bookmark button
+ */
+
+.bookmark-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bookmark-container.size-small .bookmark-button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.bookmark-container.size-medium .bookmark-button {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+}
+
+.bookmark-container.size-large .bookmark-button {
+  padding: 14px 28px;
+  font-size: 1rem;
+}
+
+.bookmark-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #007bff;
+  background: white;
+  color: #007bff;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.bookmark-button:hover:not(:disabled) {
+  background: #f0f5ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+}
+
+.bookmark-button.bookmarked {
+  background: #007bff;
+  color: white;
+  border-color: #0056b3;
+}
+
+.bookmark-button.bookmarked:hover:not(:disabled) {
+  background: #0056b3;
+  border-color: #003d82;
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.bookmark-icon {
+  font-size: 1.2em;
+}
+
+.bookmark-text {
+  display: inline;
+}
+
+.bookmark-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bookmark-error {
+  color: #e74c3c;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+/* Hide text on very small screens */
+@media (max-width: 480px) {
+  .bookmark-container.size-small .bookmark-text,
+  .bookmark-container.size-medium .bookmark-text {
+    display: none;
+  }
+}

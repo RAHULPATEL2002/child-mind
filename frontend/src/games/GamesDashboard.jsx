@@ -1,33 +1,24 @@
 import React from 'react';
-import { Card, Button } from '../components/ui';
 import GameCard from './GameCard';
 import { useNavigate, Link } from 'react-router-dom';
-
-const sectionStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-  gap: 12,
-  marginTop: 12,
-};
+import '../styles/games.css';
 
 const GamesDashboard = () => {
   const navigate = useNavigate();
 
   return (
-    <div>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div>
-          <div style={{ marginBottom: 6, fontSize: 13, color: '#64748b' }}>
-            <Link to="/dashboard">Dashboard</Link> &nbsp;→&nbsp; <Link to="/child/games">Games</Link>
-          </div>
-          <h2 style={{ margin: 0, fontSize: 22 }}>Play Therapy Games <span role="img" aria-label="game">🎮</span></h2>
+    <div className="games-dashboard">
+      <header>
+        <div className="breadcrumb">
+          <Link to="/dashboard">Dashboard</Link> &nbsp;→&nbsp; <Link to="/child/games">Games</Link>
         </div>
+        <h2>Play Therapy Games <span role="img" aria-label="game">🎮</span></h2>
       </header>
 
       <div>
-        <section aria-labelledby="emotional-heading" style={{ marginTop: 18 }}>
-          <h3 id="emotional-heading" style={{ margin: 0, fontSize: 16 }}>Emotional Regulation</h3>
-          <div style={sectionStyle}>
+        <section>
+          <h3>😊 Emotional Regulation</h3>
+          <div className="games-grid">
             <GameCard
               title="Emotion Match"
               emoji="😀"
@@ -44,9 +35,9 @@ const GamesDashboard = () => {
           </div>
         </section>
 
-        <section aria-labelledby="cognitive-heading" style={{ marginTop: 18 }}>
-          <h3 id="cognitive-heading" style={{ margin: 0, fontSize: 16 }}>Cognitive Development</h3>
-          <div style={sectionStyle}>
+        <section>
+          <h3>🧠 Cognitive Development</h3>
+          <div className="games-grid">
             <GameCard
               title="Memory Match"
               emoji="🧠"
@@ -63,9 +54,9 @@ const GamesDashboard = () => {
           </div>
         </section>
 
-        <section aria-labelledby="social-heading" style={{ marginTop: 18 }}>
-          <h3 id="social-heading" style={{ margin: 0, fontSize: 16 }}>Social Skills Games</h3>
-          <div style={sectionStyle}>
+        <section>
+          <h3>🤝 Social Skills Games</h3>
+          <div className="games-grid">
             <GameCard
               title="Emotion Detective"
               emoji="🕵️‍♂️"

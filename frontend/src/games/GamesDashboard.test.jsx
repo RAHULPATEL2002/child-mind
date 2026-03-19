@@ -6,7 +6,7 @@ import EmotionMatchGame from './emotional/EmotionMatchGame';
 
 test('navigates to emotion match game when clicking Play', async () => {
   render(
-    <MemoryRouter initialEntries={["/child/games"]}>
+    <MemoryRouter initialEntries={["/child/games"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/child/games" element={<GamesDashboard />} />
         <Route path="/games/emotion" element={<EmotionMatchGame />} />
@@ -14,13 +14,11 @@ test('navigates to emotion match game when clicking Play', async () => {
     </MemoryRouter>
   );
 
-  // find the first Play button for Emotion Match
-  const playButton = screen.getByRole('button', { name: /Play/i, hidden: false });
+  const playButton = screen.getByRole('button', { name: /Play Emotion Match game/i });
   expect(playButton).toBeInTheDocument();
 
   fireEvent.click(playButton);
 
-  // The EmotionMatchGame should render its heading
-  const heading = await screen.findByText(/Match the feeling/i);
+  const heading = await screen.findByRole('heading', { name: /Match the feeling/i });
   expect(heading).toBeInTheDocument();
 });

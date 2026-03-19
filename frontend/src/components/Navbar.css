@@ -26,6 +26,7 @@
   color: white;
   text-decoration: none;
   transition: transform var(--transition-base);
+  margin-right: 32px;
 }
 
 .navbar-brand:hover {
@@ -97,6 +98,10 @@
 @media (max-width: 768px) {
   .navbar-toggle {
     display: flex;
+  }
+
+  .navbar-brand {
+    margin-right: 16px;
   }
 
   .navbar-menu {

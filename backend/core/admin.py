@@ -2,185 +2,170 @@
 Admin configuration for core models.
 """
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.utils import timezone
+
 from .models import (
-    User, Child, ProfessionalProfile, EmotionEntry, Assessment,
-    Alert, Recommendation, ExpertArticle, Consultation,
-    ForumPost, ForumComment, ActivityLog
+    User,
+    Child,
+    ProfessionalProfile,
+    ParentProfessionalConnection,
+    UserProfile,
+    ExpertArticle,
+    ArticleTag,
+    ArticleComment,
+    ArticleBookmark,
+    ForumPost,
+    ForumComment,
+    ActivityLog,
 )
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
-    """Custom admin for User model."""
-    list_display = ['email', 'get_full_name', 'role', 'is_active', 'is_staff', 'date_joined']
-    list_filter = ['role', 'is_active', 'is_staff', 'date_joined', 'consent_given']
-    search_fields = ['email', 'first_name', 'last_name', 'phone']
-    ordering = ['-date_joined']
-    list_per_page = 25
-    date_hierarchy = 'date_joined'
-    fieldsets = BaseUserAdmin.fieldsets + (
-        ('Additional Info', {'fields': ('role', 'phone', 'profile_picture', 'language_preference', 'timezone')}),
-        ('Privacy & Consent', {'fields': ('consent_given', 'consent_date', 'data_sharing_preferences')}),
-    )
-    
-    def get_full_name(self, obj):
-        """Display user's full name."""
-        return f"{obj.first_name} {obj.last_name}"
-    get_full_name.short_description = 'Full Name'
-    get_full_name.admin_order_field = 'first_name'
+class UserAdmin(admin.ModelAdmin):
+    list_display = ("email", "first_name", "last_name", "role", "is_active", "is_staff", "is_verified")
+    list_filter = ("role", "is_active", "is_staff", "is_verified")
+    search_fields = ("email", "first_name", "last_name")
+    ordering = ("email",)
 
 
 @admin.register(Child)
 class ChildAdmin(admin.ModelAdmin):
-    """Admin for Child model."""
-    list_display = ['get_child_name', 'parent', 'date_of_birth', 'grade_level', 'parental_consent', 'created_at']
-    list_filter = ['parental_consent', 'gender', 'grade_level', 'created_at']
-    search_fields = ['user__first_name', 'user__last_name', 'user__email', 'parent__email', 'school_name']
-    readonly_fields = ['created_at', 'updated_at']
-    list_per_page = 25
-    date_hierarchy = 'created_at'
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.user.first_name} {obj.user.last_name}"
-    get_child_name.short_description = 'Child Name'
-    get_child_name.admin_order_field = 'user__first_name'
+    list_display = ("user", "parent", "parental_consent", "consent_date", "created_at")
+    list_filter = ("parental_consent", "gender")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "school_name")
+    autocomplete_fields = ("user", "parent")
 
 
-@admin.register(ProfessionalProfile)
-class ProfessionalProfileAdmin(admin.ModelAdmin):
-    """Admin for ProfessionalProfile model."""
-    list_display = ['user', 'credential_type', 'is_verified', 'years_of_experience']
-    list_filter = ['credential_type', 'is_verified']
-    search_fields = ['user__first_name', 'user__last_name', 'license_number']
-
-
-@admin.register(EmotionEntry)
-class EmotionEntryAdmin(admin.ModelAdmin):
-    """Admin for EmotionEntry model."""
-    list_display = ['get_child_name', 'emotion', 'intensity', 'time_of_day', 'context', 'created_at']
-    list_filter = ['emotion', 'time_of_day', 'created_at', 'intensity']
-    search_fields = ['child__user__first_name', 'child__user__last_name', 'notes', 'context']
-    readonly_fields = ['created_at', 'updated_at']
-    list_per_page = 50
-    date_hierarchy = 'created_at'
-    list_select_related = ['child', 'child__user']
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.child.user.first_name} {obj.child.user.last_name}"
-    get_child_name.short_description = 'Child'
-    get_child_name.admin_order_field = 'child__user__first_name'
-
-
-@admin.register(Assessment)
-class AssessmentAdmin(admin.ModelAdmin):
-    """Admin for Assessment model."""
-    list_display = ['get_child_name', 'assessment_type', 'title', 'completed', 'score', 'created_at']
-    list_filter = ['assessment_type', 'completed', 'created_at']
-    search_fields = ['child__user__first_name', 'child__user__last_name', 'title']
-    readonly_fields = ['created_at']
-    list_per_page = 25
-    date_hierarchy = 'created_at'
-    list_select_related = ['child', 'child__user']
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.child.user.first_name} {obj.child.user.last_name}"
-    get_child_name.short_description = 'Child'
-    get_child_name.admin_order_field = 'child__user__first_name'
-
-
-@admin.register(Alert)
-class AlertAdmin(admin.ModelAdmin):
-    """Admin for Alert model."""
-    list_display = ['get_child_name', 'alert_type', 'severity', 'title', 'is_read', 'created_at']
-    list_filter = ['alert_type', 'severity', 'is_read', 'created_at']
-    search_fields = ['child__user__first_name', 'child__user__last_name', 'title', 'message']
-    readonly_fields = ['created_at']
-    list_per_page = 25
-    date_hierarchy = 'created_at'
-    list_select_related = ['child', 'child__user']
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.child.user.first_name} {obj.child.user.last_name}"
-    get_child_name.short_description = 'Child'
-    get_child_name.admin_order_field = 'child__user__first_name'
-
-
-@admin.register(Recommendation)
-class RecommendationAdmin(admin.ModelAdmin):
-    """Admin for Recommendation model."""
-    list_display = ['get_child_name', 'title', 'category', 'evidence_based', 'is_applied', 'created_at']
-    list_filter = ['category', 'evidence_based', 'is_applied', 'created_at']
-    search_fields = ['child__user__first_name', 'child__user__last_name', 'title', 'description']
-    readonly_fields = ['created_at']
-    list_per_page = 25
-    date_hierarchy = 'created_at'
-    list_select_related = ['child', 'child__user']
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.child.user.first_name} {obj.child.user.last_name}"
-    get_child_name.short_description = 'Child'
-    get_child_name.admin_order_field = 'child__user__first_name'
+@admin.register(ArticleTag)
+class ArticleTagAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "created_at")
+    search_fields = ("name", "slug")
+    ordering = ("name",)
 
 
 @admin.register(ExpertArticle)
 class ExpertArticleAdmin(admin.ModelAdmin):
-    """Admin for ExpertArticle model."""
-    list_display = ['title', 'author', 'is_published', 'views_count', 'created_at']
-    list_filter = ['is_published', 'created_at']
-    search_fields = ['title', 'content', 'author__first_name']
+    list_display = ("title", "author_name", "author_role", "status", "is_verified_author", "read_count", "created_at")
+    list_filter = ("status", "author_role", "is_verified_author")
+    search_fields = ("title", "summary", "content", "legacy_tags", "author_name")
+    ordering = ("-created_at",)
+    autocomplete_fields = ("author", "professional_profile")
+    filter_horizontal = ("tags",)
+
+    actions = ("publish_articles", "archive_articles")
+
+    @admin.action(description="Publish selected articles")
+    def publish_articles(self, request, queryset):
+        for article in queryset:
+            article.status = ExpertArticle.Status.PUBLISHED
+            article.save()
+
+    @admin.action(description="Archive selected articles")
+    def archive_articles(self, request, queryset):
+        for article in queryset:
+            article.status = ExpertArticle.Status.ARCHIVED
+            article.save()
 
 
-@admin.register(Consultation)
-class ConsultationAdmin(admin.ModelAdmin):
-    """Admin for Consultation model."""
-    list_display = ['get_child_name', 'get_professional_name', 'scheduled_at', 'status', 'duration_minutes', 'created_at']
-    list_filter = ['status', 'scheduled_at', 'created_at']
-    search_fields = ['child__user__first_name', 'child__user__last_name', 'professional__first_name', 'professional__last_name']
-    readonly_fields = ['created_at', 'updated_at']
-    list_per_page = 25
-    date_hierarchy = 'scheduled_at'
-    list_select_related = ['child', 'child__user', 'professional']
-    
-    def get_child_name(self, obj):
-        """Display child's full name."""
-        return f"{obj.child.user.first_name} {obj.child.user.last_name}"
-    get_child_name.short_description = 'Child'
-    get_child_name.admin_order_field = 'child__user__first_name'
-    
-    def get_professional_name(self, obj):
-        """Display professional's full name."""
-        return f"{obj.professional.first_name} {obj.professional.last_name}"
-    get_professional_name.short_description = 'Professional'
-    get_professional_name.admin_order_field = 'professional__first_name'
+@admin.register(ArticleComment)
+class ArticleCommentAdmin(admin.ModelAdmin):
+    list_display = ("article", "user_display_name", "user_role", "approval_status", "created_at")
+    list_filter = ("approval_status", "user_role")
+    search_fields = ("content", "user_display_name", "article__title")
+    ordering = ("-created_at",)
+    autocomplete_fields = ("article", "user")
+
+    actions = ("approve_comments", "reject_comments")
+
+    @admin.action(description="Approve selected comments")
+    def approve_comments(self, request, queryset):
+        for comment in queryset:
+            comment.approval_status = ArticleComment.ApprovalStatus.APPROVED
+            comment.approved_at = timezone.now()
+            comment.save()
+
+    @admin.action(description="Reject selected comments")
+    def reject_comments(self, request, queryset):
+        for comment in queryset:
+            comment.approval_status = ArticleComment.ApprovalStatus.REJECTED
+            comment.approved_at = None
+            comment.save()
+
+
+@admin.register(ArticleBookmark)
+class ArticleBookmarkAdmin(admin.ModelAdmin):
+    list_display = ("user", "article", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("user__email", "article__title")
+    ordering = ("-created_at",)
+    autocomplete_fields = ("user", "article")
+
+
+@admin.register(ProfessionalProfile)
+class ProfessionalProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "verification_status", "is_active", "submitted_at", "verified_at")
+    list_filter = ("verification_status", "is_active")
+    search_fields = ("user__email", "qualification", "organization", "license_number")
+    ordering = ("-submitted_at",)
+    autocomplete_fields = ("user",)
+
+    actions = ("approve_profiles", "reject_profiles")
+
+    @admin.action(description="Approve selected professionals")
+    def approve_profiles(self, request, queryset):
+        for profile in queryset:
+            profile.verification_status = ProfessionalProfile.VerificationStatus.APPROVED
+            profile.rejection_reason = ""
+            profile.verified_at = timezone.now()
+            profile.save()
+
+    @admin.action(description="Reject selected professionals")
+    def reject_profiles(self, request, queryset):
+        for profile in queryset:
+            profile.verification_status = ProfessionalProfile.VerificationStatus.REJECTED
+            if not profile.rejection_reason:
+                profile.rejection_reason = "Please update and resubmit credentials."
+            profile.verified_at = None
+            profile.save()
+
+
+@admin.register(ParentProfessionalConnection)
+class ParentProfessionalConnectionAdmin(admin.ModelAdmin):
+    list_display = ("parent", "child", "professional", "status", "created_at", "accepted_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("parent__email", "child__user__email", "professional__user__email")
+    autocomplete_fields = ("parent", "child", "professional")
+
+
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "location", "phone", "updated_at")
+    search_fields = ("user__email", "location", "phone")
+    autocomplete_fields = ("user",)
 
 
 @admin.register(ForumPost)
 class ForumPostAdmin(admin.ModelAdmin):
-    """Admin for ForumPost model."""
-    list_display = ['title', 'author', 'post_type', 'is_moderated', 'is_pinned', 'created_at']
-    list_filter = ['post_type', 'is_moderated', 'is_pinned', 'created_at']
-    search_fields = ['title', 'content', 'author__first_name']
+    list_display = ("title", "author", "author_role", "category", "status", "is_moderated", "moderation_flag", "created_at")
+    list_filter = ("category", "status", "is_moderated", "moderation_flag", "author_role")
+    search_fields = ("title", "content", "author__email")
+    ordering = ("-created_at",)
+    autocomplete_fields = ("author",)
 
 
 @admin.register(ForumComment)
 class ForumCommentAdmin(admin.ModelAdmin):
-    """Admin for ForumComment model."""
-    list_display = ['post', 'author', 'is_moderated', 'created_at']
-    list_filter = ['is_moderated', 'created_at']
-    search_fields = ['content', 'author__first_name']
+    list_display = ("post", "author", "author_role", "parent", "is_moderated", "moderation_flag", "created_at")
+    list_filter = ("is_moderated", "moderation_flag", "author_role")
+    search_fields = ("content", "post__title", "author__email")
+    ordering = ("-created_at",)
+    autocomplete_fields = ("post", "author", "parent")
 
 
 @admin.register(ActivityLog)
 class ActivityLogAdmin(admin.ModelAdmin):
-    """Admin for ActivityLog model."""
-    list_display = ['user', 'action_type', 'resource_type', 'created_at']
-    list_filter = ['action_type', 'resource_type', 'created_at']
-    search_fields = ['user__email', 'description']
-    readonly_fields = ['created_at']
-
+    list_display = ("user", "action_type", "resource_type", "resource_id", "created_at")
+    list_filter = ("action_type", "resource_type")
+    search_fields = ("user__email", "description", "resource_type")
+    ordering = ("-created_at",)
+    readonly_fields = ("user", "action_type", "resource_type", "resource_id", "description", "ip_address", "user_agent", "created_at")

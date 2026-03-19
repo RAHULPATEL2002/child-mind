@@ -19,7 +19,7 @@ export async function saveMood(mood) {
   const payload = { emotion: mood, intensity: 5, time_of_day: 'morning', notes: '' };
 
   try {
-    const res = await api.post('/emotion-entries/', payload);
+    const res = await api.post('/api/emotion-entries/', payload);
     const data = res.data;
     // cache a normalized local entry for quick retrieval
     const saved = { mood: data.emotion || mood, timestamp: data.created_at || new Date().toISOString(), source: 'server' };
@@ -35,7 +35,7 @@ export async function saveMood(mood) {
 
 export async function getMoodHistory() {
   try {
-    const res = await api.get('/emotion-entries/?ordering=-created_at');
+    const res = await api.get('/api/emotion-entries/?ordering=-created_at');
     const payload = res.data;
     const list = Array.isArray(payload) ? payload : payload.results || [];
     return list.map((e) => ({ mood: e.emotion, timestamp: e.created_at }));
@@ -54,7 +54,7 @@ export async function getMoodHistory() {
 export async function saveGameSession(gameName, score) {
   const payload = { game_key: gameName, score };
   try {
-    const res = await api.post('/game-sessions/', payload);
+    const res = await api.post('/api/game-sessions/', payload);
     const g = res.data;
     const saved = { key: g.game_key || gameName, score: g.score || score, timestamp: g.created_at || new Date().toISOString(), source: 'server' };
     // also persist a simple local record for offline
@@ -73,9 +73,29 @@ export async function saveGameSession(gameName, score) {
 
 export async function getParentAnalytics() {
   try {
-    const res = await api.get('/parent-analytics/');
-    // Expecting { moodEntries: [...], gameSessions: [...], completions: [...] }
-    return res.data;
+    const [moodsRes, gamesRes] = await Promise.all([
+      api.get('/api/emotion-entries/?ordering=-created_at'),
+      api.get('/api/game-sessions/?ordering=-created_at'),
+    ]);
+
+    const moodsPayload = moodsRes.data;
+    const gamesPayload = gamesRes.data;
+    const moodEntries = Array.isArray(moodsPayload) ? moodsPayload : (moodsPayload?.results || []);
+    const gameSessions = Array.isArray(gamesPayload) ? gamesPayload : (gamesPayload?.results || []);
+
+    return {
+      moodEntries: moodEntries.map((entry) => ({
+        mood: entry.emotion,
+        timestamp: entry.created_at,
+      })),
+      gameSessions: gameSessions.map((session) => ({
+        key: session.game_key,
+        score: session.score,
+        duration_seconds: session.duration_seconds,
+        timestamp: session.created_at,
+      })),
+      completions: [],
+    };
   } catch (err) {
     // Build analytics from local storage fallback
     const moods = [];

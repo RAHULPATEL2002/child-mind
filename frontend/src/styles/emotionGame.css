@@ -1,0 +1,395 @@
+/* Emotion Game Styles */
+/* Child-friendly emotion matching game */
+
+:root {
+  --primary-color: #3A86FF;
+  --primary-light: #ECF2FF;
+  --emotion-happy: #FFD93D;
+  --emotion-sad: #6C5B7F;
+  --emotion-angry: #E94B3C;
+  --emotion-calm: #88D8B0;
+  
+  --text-primary: #2D3436;
+  --text-secondary: #636E72;
+  --bg-white: #FFFFFF;
+  --bg-light: #F8F9FA;
+  --border-color: #E8EBF0;
+  
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.emotion-game {
+  background: linear-gradient(135deg, #F8F9FA 0%, #E8EBF0 100%);
+  min-height: 100vh;
+  padding: var(--spacing-xl) var(--spacing-md) calc(var(--spacing-2xl) + 100px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.emotion-game.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.emotion-game h1 {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 var(--spacing-md) 0;
+  text-align: center;
+}
+
+.emotion-game .lead {
+  font-size: var(--font-size-lg);
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0 0 var(--spacing-xl) 0;
+  font-weight: 500;
+}
+
+/* Helper Text */
+.emotion-game__helper {
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+/* Target Display */
+.emotion-game__target {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+  border: 3px solid transparent;
+}
+
+.emotion-game__target-label {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  margin: 0 0 var(--spacing-md) 0;
+}
+
+.emotion-game__target-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--primary-color);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Emotion Options Grid */
+.emotion-game__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  width: 100%;
+}
+
+/* Emotion Option Button */
+.emotion-btn {
+  background: var(--bg-white);
+  border: 3px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  
+  min-height: 140px;
+  font-family: inherit;
+  user-select: none;
+}
+
+.emotion-btn:hover {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-color);
+}
+
+.emotion-btn:active {
+  transform: translateY(-2px) scale(0.98);
+}
+
+.emotion-btn:focus {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.emotion-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.emotion-btn:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Selected Emotion State */
+.emotion-btn.selected {
+  border-color: var(--primary-color);
+  border-width: 4px;
+  background: var(--primary-light);
+  transform: scale(1.08);
+  box-shadow: var(--shadow-lg);
+  animation: pulse 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+/* Emotion Emoji */
+.emotion-btn__emoji {
+  font-size: 48px;
+  line-height: 1;
+  display: block;
+}
+
+/* Emotion Label */
+.emotion-btn__label {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+/* Status Bar */
+.emotion-game__status {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+  
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-lg);
+  width: 100%;
+}
+
+.status-item {
+  text-align: center;
+}
+
+.status-item__label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.status-item__value {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+/* Action Button */
+.emotion-game__button {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #2E5CF0 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-height: 50px;
+  min-width: 200px;
+}
+
+.emotion-game__button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.emotion-game__button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.emotion-game__button:focus {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.emotion-game__button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.emotion-game__button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.emotion-game__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .emotion-game {
+    padding: var(--spacing-lg) var(--spacing-sm) calc(var(--spacing-xl) + 80px);
+  }
+
+  .emotion-game h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .emotion-game .lead {
+    font-size: var(--font-size-base);
+  }
+
+  .emotion-game__target {
+    padding: var(--spacing-lg);
+  }
+
+  .emotion-game__target-value {
+    font-size: var(--font-size-2xl);
+  }
+
+  .emotion-game__options {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .emotion-btn {
+    min-height: 120px;
+    padding: var(--spacing-md);
+  }
+
+  .emotion-btn__emoji {
+    font-size: 40px;
+  }
+
+  .emotion-btn__label {
+    font-size: var(--font-size-sm);
+  }
+
+  .emotion-game__status {
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+
+  .status-item__value {
+    font-size: var(--font-size-xl);
+  }
+
+  .emotion-game__button {
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: var(--font-size-sm);
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .emotion-game {
+    padding: var(--spacing-md) var(--spacing-sm) calc(var(--spacing-xl) + 100px);
+  }
+
+  .emotion-game h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  .emotion-game .lead {
+    font-size: var(--font-size-sm);
+  }
+
+  .emotion-game__helper {
+    font-size: var(--font-size-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .emotion-game__options {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm);
+  }
+
+  .emotion-btn {
+    min-height: 110px;
+    padding: var(--spacing-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .emotion-btn__emoji {
+    font-size: 36px;
+  }
+
+  .emotion-btn__label {
+    font-size: var(--font-size-xs);
+  }
+
+  .emotion-game__target-value {
+    font-size: var(--font-size-xl);
+  }
+
+  .emotion-game__status {
+    grid-template-columns: repeat(2, 1fr);
+    padding: var(--spacing-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .status-item__label {
+    font-size: var(--font-size-xs);
+  }
+
+  .status-item__value {
+    font-size: var(--font-size-lg);
+  }
+
+  .emotion-game__button {
+    padding: var(--spacing-sm) var(--spacing-md);
+    min-width: 120px;
+  }
+}

@@ -1,4 +1,3 @@
-// AI workspace edit test
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from 'react-query';
@@ -21,6 +20,10 @@ import AssessmentsPage from './pages/AssessmentsPage';
 import DashboardRouter from './dashboards/DashboardRouter';
 import ProfessionalsPage from './pages/ProfessionalsPage';
 import ArticlesPage from './pages/ArticlesPage';
+import ArticleDetailPage from './pages/ArticleDetailPage';
+import ArticleCreatePage from './pages/ArticleCreatePage';
+import SavedArticlesPage from './pages/SavedArticlesPage';
+import ProfessionalVerificationForm from './pages/ProfessionalVerificationForm';
 import ForumPage from './pages/ForumPage';
 import ProfilePage from './pages/ProfilePage';
 
@@ -240,6 +243,42 @@ function AppRoutes() {
         element={
           <PrivateRoute>
             <ArticlesPage />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/articles/create"
+        element={
+          <PrivateRoute>
+            <ArticleCreatePage />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/articles/saved"
+        element={
+          <PrivateRoute>
+            <SavedArticlesPage />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/articles/:slug"
+        element={
+          <PrivateRoute>
+            <ArticleDetailPage />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/verification"
+        element={
+          <PrivateRoute>
+            <ProfessionalVerificationForm />
           </PrivateRoute>
         }
       />

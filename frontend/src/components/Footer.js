@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
+import ClinicalEthicsDisclaimer from './ClinicalEthicsDisclaimer';
 
 const Footer = () => {
   return (
@@ -27,10 +28,14 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+        
+        {/* Clinical Ethics Disclaimer */}
+        <ClinicalEthicsDisclaimer />
+        
         <div className="footer-bottom">
           <p>&copy; {new Date().getFullYear()} ChildMind. All rights reserved.</p>
           <p className="footer-disclaimer">
-            This platform is not a substitute for professional medical advice, diagnosis, or treatment.
+            This platform does not replace licensed medical care.
           </p>
         </div>
       </div>
